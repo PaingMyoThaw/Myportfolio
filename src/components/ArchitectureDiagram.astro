@@ -1,0 +1,46 @@
+---
+// Draws an Architecture (see data/projects.ts) as boxes joined by arrows.
+// It's HTML rather than an image, so it stays sharp, resizes for phones,
+// and screen readers can read every label.
+import type { Architecture } from "../data/projects";
+
+interface Props {
+  diagram: Architecture;
+}
+
+const { diagram } = Astro.props;
+---
+
+<figure class="arch">
+  <div class="arch-flow">
+    {diagram.stages.map((stage, i) => (
+      <>
+        {i > 0 && (
+          <div class="arch-arrow" aria-hidden="true">
+            {stage.via && <span>{stage.via}</span>}
+          </div>
+        )}
+        <section class:list={["arch-stage", { "arch-core": stage.subtitle }]} aria-label={stage.title}>
+          <h3>{stage.title}</h3>
+          {stage.subtitle && <p class="arch-subtitle">{stage.subtitle}</p>}
+          {stage.groups.map((group) => (
+            <div class="arch-group">
+              {group.label && <p class="arch-label">{group.label}</p>}
+              <ul>
+                {group.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+          ))}
+        </section>
+      </>
+    ))}
+  </div>
+
+  {diagram.feedback && (
+    <p class="arch-feedback">
+      <span aria-hidden="true">↺</span> Feedback loop: {diagram.feedback}
+    </p>
+  )}
+
+  <figcaption>{diagram.caption}</figcaption>
+</figure>

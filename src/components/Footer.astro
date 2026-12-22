@@ -1,0 +1,13 @@
+---
+import { site } from "../data/site";
+
+// Runs at build time: the year updates whenever the site is rebuilt.
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer container">
+  <p>&copy; {year} {site.name}</p>
+  <ul>
+    {site.links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+  </ul>
+</footer>

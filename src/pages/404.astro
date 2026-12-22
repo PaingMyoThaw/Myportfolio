@@ -1,0 +1,22 @@
+---
+// GitHub Pages serves 404.html for any URL that doesn't exist,
+// so broken links get your design instead of GitHub's error page.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { projects } from "../data/projects";
+import { site } from "../data/site";
+import { sitePath } from "../utils/paths";
+---
+
+<BaseLayout title={`Page not found | ${site.name}`}>
+  <section class="not-found" aria-labelledby="not-found-heading">
+    <p class="eyebrow">404</p>
+    <h1 id="not-found-heading">This page doesn't exist.</h1>
+    <p class="lead">The link may be old, or the address may have a typo. Try one of these instead:</p>
+    <ul>
+      <li><a href={sitePath()}>Home</a></li>
+      {projects.map((project) => (
+        <li><a href={sitePath(`projects/${project.slug}/`)}>{project.title}</a></li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

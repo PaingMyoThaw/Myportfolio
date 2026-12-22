@@ -1,0 +1,164 @@
+---
+// [slug] in the file name makes this a dynamic route: one template,
+// one page per project. getStaticPaths tells Astro which pages to build.
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ArchitectureDiagram from "../../components/ArchitectureDiagram.astro";
+import RepoLink from "../../components/RepoLink.astro";
+import { projects, type Project } from "../../data/projects";
+import { site } from "../../data/site";
+import { sitePath } from "../../utils/paths";
+
+export const getStaticPaths = (() =>
+  projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      // Neighbours for the "previous / next" links at the bottom.
+      previous: projects[index - 1],
+      next: projects[index + 1],
+    },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+  previous?: Project;
+  next?: Project;
+}
+
+const { project, previous, next } = Astro.props;
+const shareImage = project.demo?.poster ?? project.images?.[0]?.src;
+---
+
+<BaseLayout
+  title={`${project.title} | ${site.name}`}
+  description={project.description}
+  image={shareImage}
+>
+  <article class="project">
+    <a class="back-link" href={`${sitePath()}#projects`}>← All projects</a>
+
+    <header class="project-header">
+      <h1>{project.title}</h1>
+      <p class="lead">{project.description}</p>
+
+      <dl class="facts">
+        {project.facts.map((fact) => (
+          <div>
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <ul class="tags" aria-label="Technologies">
+        {project.technologies.map((tech) => <li>{tech}</li>)}
+      </ul>
+
+      {project.repo !== undefined && (
+        <div class="link-row">
+          <RepoLink repo={project.repo} />
+        </div>
+      )}
+    </header>
+
+    {/* Media comes before the text: for a robotics portfolio, seeing it
+        work is the most convincing part. */}
+    {project.demo && (
+      <figure class="media">
+        <video
+          controls
+          muted
+          playsinline
+          preload="metadata"
+          poster={sitePath(project.demo.poster)}
+          aria-label={`${project.title} demo`}
+        >
+          <source src={sitePath(project.demo.src)} type="video/mp4" />
+          <a href={sitePath(project.demo.src)}>Download the demo video</a>
+        </video>
+        <figcaption>{project.demo.caption}</figcaption>
+      </figure>
+    )}
+
+    {project.images && (
+      <div class="gallery">
+        {project.images.map((image) => (
+          <figure class="media">
+            <img
+              src={sitePath(image.src)}
+              alt={image.alt}
+              width={image.width}
+              height={image.height}
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>{image.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+
+    <div class="prose">
+      {project.sections.map((section) => (
+        <section id={section.id} aria-labelledby={`${section.id}-heading`}>
+          <h2 id={`${section.id}-heading`}>{section.title}</h2>
+          {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          {section.bullets && (
+            <ul>
+              {section.bullets.map((bullet) => <li>{bullet}</li>)}
+            </ul>
+          )}
+          {section.architecture && <ArchitectureDiagram diagram={section.architecture} />}
+          {section.items && (
+            <div class="point-grid">
+              {section.items.map((item) => (
+                <div class="point">
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </div>
+              ))}
+            </div>
+          )}
+          {section.tags && (
+            <ul class="tags">
+              {section.tags.map((tag) => <li>{tag}</li>)}
+            </ul>
+          )}
+        </section>
+      ))}
+
+      {project.mediaPlaceholders && (
+        <section id="gallery" aria-labelledby="gallery-heading">
+          <h2 id="gallery-heading">Photos &amp; video</h2>
+          <div class="gallery">
+            {project.mediaPlaceholders.map((item) => (
+              <figure class="media">
+                {/* An empty frame until the real photo or video is added. */}
+                <div class="media-placeholder">
+                  <span>{item.kind === "video" ? "▶ Video" : "Photo"} coming soon</span>
+                </div>
+                <figcaption>{item.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </article>
+
+  <nav class="pager" aria-label="More projects">
+    {previous ? (
+      <a href={sitePath(`projects/${previous.slug}/`)}>
+        <span>Previous</span>
+        {previous.title}
+      </a>
+    ) : <span />}
+    {next && (
+      <a class="pager-next" href={sitePath(`projects/${next.slug}/`)}>
+        <span>Next</span>
+        {next.title}
+      </a>
+    )}
+  </nav>
+</BaseLayout>

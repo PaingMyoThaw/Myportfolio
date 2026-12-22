@@ -1,43 +1,61 @@
-# Astro Starter Kit: Minimal
+# Paing Myo Thaw: Portfolio
+
+My personal portfolio of robotics, embedded systems and software projects, built with [Astro](https://astro.build) and hosted on GitHub Pages.
+
+**Live site:** https://paingmyothaw.github.io/Myportfolio/
+
+## Running it locally
+
+Requires Node.js 22.12 or newer.
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Then open http://localhost:4321/Myportfolio/.
 
-## 🚀 Project Structure
+| Command           | What it does                                  |
+| :---------------- | :-------------------------------------------- |
+| `npm run dev`     | Start the dev server, reloading on every save |
+| `npm run build`   | Build the static site into `dist/`            |
+| `npm run preview` | Serve the built site, to check it before push |
 
-Inside of your Astro project, you'll see the following folders and files:
+## Where things live
 
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+src/
+├── data/
+│   ├── projects.ts    ← project write-ups, facts, images and videos
+│   └── site.ts        ← bio, skills, contact text and links
+├── pages/
+│   ├── index.astro            ← home page
+│   ├── 404.astro              ← "page not found"
+│   └── projects/[slug].astro  ← one template for every project page
+├── layouts/BaseLayout.astro   ← <head>, header and footer shared by all pages
+├── components/                ← Header, Footer, ProjectCard
+├── styles/global.css          ← all styling; colors and sizes are at the top
+└── utils/paths.ts             ← prefixes links with /Myportfolio
+public/                        ← images, videos and favicons, served as-is
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+**To edit content**, change the files in `src/data/`. The pages only handle layout.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+**To add a project**, add an entry to the `projects` array in `src/data/projects.ts`. Its page, card and links are generated from it. Put its images in `public/images/projects/<name>/` and videos in `public/videos/`.
 
-Any static assets, like images, can be placed in the `public/` directory.
+**Links** must go through `sitePath()`, because the site is served from `/Myportfolio/`, not from the domain root.
 
-## 🧞 Commands
+## Deployment
 
-All commands are run from the root of the project, from a terminal:
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes it to GitHub Pages.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Videos
 
-## 👀 Want to learn more?
+Demo videos are compressed for the web before being added:
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+```sh
+ffmpeg -i input.mp4 -an -vf scale=-2:720 -c:v libx264 -preset slow -crf 28 \
+  -pix_fmt yuv420p -movflags +faststart public/videos/output.mp4
+```
+
+`-movflags +faststart` lets the video start playing before it has fully downloaded.

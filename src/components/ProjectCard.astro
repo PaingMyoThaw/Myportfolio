@@ -1,0 +1,46 @@
+---
+import type { Project } from "../data/projects";
+import { sitePath } from "../utils/paths";
+import RepoLink from "./RepoLink.astro";
+
+interface Props {
+  project: Project;
+  number: string; // "01", "02", ...
+}
+
+const { project, number } = Astro.props;
+const href = sitePath(`projects/${project.slug}/`);
+
+// Use the video poster, or else the first gallery image, as the thumbnail.
+// Projects with neither get a plain numbered tile instead.
+const thumbnail = project.demo
+  ? { src: project.demo.poster, alt: "" }
+  : project.images?.[0];
+---
+
+<article class="card">
+  <div class="card-media">
+    {thumbnail ? (
+      <img src={sitePath(thumbnail.src)} alt="" loading="lazy" decoding="async" />
+    ) : (
+      <span class="card-placeholder" aria-hidden="true">{number}</span>
+    )}
+  </div>
+  <div class="card-body">
+    <h3>
+      {/* The ::after on this link stretches over the whole card (see CSS),
+          so the card is clickable while screen readers hear one link. */}
+      <a class="card-link" href={href}>{project.title}</a>
+    </h3>
+    <p>{project.description}</p>
+    <ul class="tags" aria-label="Technologies">
+      {project.technologies.slice(0, 4).map((tech) => <li>{tech}</li>)}
+    </ul>
+    <div class="card-actions">
+      {/* Looks like a button, but the click lands on the stretched title link,
+          so screen readers don't hear the same link twice. */}
+      <span class="button" aria-hidden="true">View project →</span>
+      {project.repo !== undefined && <RepoLink repo={project.repo} class="card-repo" />}
+    </div>
+  </div>
+</article>

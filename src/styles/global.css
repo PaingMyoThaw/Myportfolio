@@ -1,0 +1,728 @@
+/* ─── Design tokens ──────────────────────────────────────────────
+   Change the look of the whole site from here. Dark mode only swaps
+   these values; no other rule needs to know about it. */
+:root {
+  --bg: #fcfcfb;
+  --surface: #f2f2ef;
+  --text: #1b1b18;
+  --muted: #64645e;
+  --border: #e2e2dd;
+  --accent: #2f6bd8;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --width: 44rem;       /* narrow column, easy to read */
+  --width-wide: 60rem;  /* for the project grid and media */
+  --radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111111;
+    --surface: #1b1b1b;
+    --text: #ededea;
+    --muted: #a0a09a;
+    --border: #2b2b2b;
+    --accent: #7aa7ff;
+  }
+}
+
+/* ─── Base ───────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Keeps section headings clear of the top edge after a #jump. */
+  scroll-padding-top: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--border);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.15s;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  margin: 0 0 1rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: 0 0 1.25rem;
+}
+
+h3 {
+  font-size: 1.0625rem;
+  margin: 0 0 0.35rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+/* Lists used for layout (nav, tags, links) drop their bullets. */
+nav ul,
+.site-footer ul,
+.tags,
+.link-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  width: min(100% - 2.5rem, var(--width));
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: var(--radius);
+  z-index: 10;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ─── Header & footer ────────────────────────────────────────── */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding-block: 2rem 3.5rem;
+}
+
+.brand {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-header ul,
+.site-footer ul {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.site-header nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.site-header nav a:hover {
+  color: var(--text);
+}
+
+.site-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 5rem;
+  padding-block: 2rem 3rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* ─── Shared pieces ──────────────────────────────────────────── */
+main > section + section {
+  margin-top: 4.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+
+.lead {
+  color: var(--muted);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tags li {
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.button:hover {
+  border-color: var(--muted);
+  background: var(--surface);
+}
+
+/* A placeholder that looks like a button but does nothing yet. */
+.button-disabled,
+.button-disabled:hover {
+  border-style: dashed;
+  background: none;
+  color: var(--muted);
+  cursor: default;
+}
+
+/* ─── Home: project cards ────────────────────────────────────── */
+.card-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* Two columns once there is room for them. */
+@media (min-width: 40rem) {
+  .card-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.card {
+  position: relative; /* anchor for the stretched link below */
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.card:hover {
+  border-color: var(--muted);
+  transform: translateY(-2px);
+}
+
+.card-media {
+  aspect-ratio: 16 / 10;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  /* A faint grid, so the tile reads as intentional rather than missing. */
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1rem 1.1rem 1.15rem;
+}
+
+.card-link {
+  text-decoration: none;
+}
+
+/* The stretched link: covers the whole card, so all of it is clickable. */
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.card-actions .button {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+/* Lifts the GitHub button above the stretched link, so it gets its own click. */
+.card-repo {
+  position: relative;
+  z-index: 1;
+}
+
+.card:hover .card-actions .button[aria-hidden] {
+  border-color: var(--muted);
+}
+
+.card-body p {
+  color: var(--muted);
+  font-size: 0.925rem;
+  /* Show three lines; the full text is on the project page. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.card-body .tags {
+  margin-top: auto;
+}
+
+/* ─── Home: skills ───────────────────────────────────────────── */
+.skills {
+  display: grid;
+  gap: 1.75rem 2rem;
+}
+
+@media (min-width: 40rem) {
+  .skills {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.skills p {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin-bottom: 0.6rem;
+}
+
+/* ─── 404 page ───────────────────────────────────────────────── */
+.not-found ul {
+  padding-left: 1.25rem;
+}
+
+.not-found li + li {
+  margin-top: 0.4rem;
+}
+
+/* ─── Project page ───────────────────────────────────────────── */
+.back-link {
+  display: inline-block;
+  margin-bottom: 2rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--text);
+}
+
+.project-header {
+  margin-bottom: 2.5rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 1.75rem 0;
+  padding: 1.25rem 0;
+  border-block: 1px solid var(--border);
+}
+
+.facts dt {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.facts dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.95rem;
+}
+
+.media {
+  margin: 0 0 2rem;
+}
+
+.media img,
+.media video {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.media figcaption {
+  margin-top: 0.6rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.gallery {
+  display: grid;
+  gap: 0 1.25rem;
+}
+
+@media (min-width: 40rem) {
+  .gallery {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* The first image spans the full width as the hero shot. */
+  .gallery .media:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.prose section {
+  margin-top: 2.75rem;
+}
+
+.prose ul {
+  padding-left: 1.25rem;
+  margin: 0 0 1rem;
+}
+
+.prose li + li {
+  margin-top: 0.4rem;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+/* Tag lists inside the write-up shouldn't pick up the bullet-list spacing. */
+.prose .tags {
+  margin-top: 0.25rem;
+  padding-left: 0;
+}
+
+.prose .tags li + li {
+  margin-top: 0;
+}
+
+/* Titled points, e.g. features and challenges: two columns when there's room. */
+.point-grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 40rem) {
+  .point-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.point {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.point h3 {
+  font-size: 1rem;
+}
+
+.point p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.925rem;
+}
+
+/* An empty frame standing in for a photo or video that isn't ready yet. */
+.media-placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  border: 1px dashed var(--muted);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+/* ─── Architecture diagram ───────────────────────────────────── */
+.arch {
+  margin: 1.75rem 0 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.arch-flow {
+  display: flex;
+  flex-direction: column; /* phones: stages stacked, arrows pointing down */
+  align-items: stretch;
+}
+
+.arch .arch-stage {
+  margin-top: 0; /* stages are <section>s; don't inherit .prose section spacing */
+}
+
+.arch-stage {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+/* The microcontroller is the heart of the system, so it gets the accent. */
+.arch-core {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.arch-stage h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.arch-subtitle {
+  margin: 0.1rem 0 0;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.arch-group {
+  margin-top: 0.7rem;
+}
+
+.arch-label {
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.arch ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.arch li {
+  padding: 0.15rem 0;
+}
+
+.arch li::before {
+  content: "› ";
+  color: var(--muted);
+}
+
+/* The arrow: a line plus a triangle, with the optional label beside it. */
+.arch-arrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.arch-arrow::before {
+  content: "";
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.6rem;
+  left: 50%;
+  border-left: 1.5px solid var(--muted);
+}
+
+.arch-arrow::after {
+  content: "";
+  position: absolute;
+  bottom: 0.25rem;
+  left: calc(50% - 5px);
+  border: 5px solid transparent;
+  border-top: 6px solid var(--muted);
+  border-bottom: 0;
+}
+
+.arch-arrow span {
+  position: relative;
+  z-index: 1;
+  padding: 0 0.4rem;
+  background: var(--surface);
+}
+
+/* Wider screens: stages side by side, arrows pointing right. */
+@media (min-width: 40rem) {
+  .arch-flow {
+    flex-direction: row;
+  }
+
+  .arch-stage {
+    flex: 1;
+  }
+
+  .arch-core {
+    flex: 1.3;
+  }
+
+  .arch-arrow {
+    flex: 0 0 5.75rem;
+    min-height: 0;
+    white-space: nowrap;
+  }
+
+  .arch-arrow::before {
+    top: 50%;
+    bottom: auto;
+    left: 0.25rem;
+    right: 0.6rem;
+    border-left: 0;
+    border-top: 1.5px solid var(--muted);
+  }
+
+  .arch-arrow::after {
+    top: calc(50% - 4.25px);
+    bottom: auto;
+    left: auto;
+    right: 0.25rem;
+    border: 5px solid transparent;
+    border-left: 6px solid var(--muted);
+    border-right: 0;
+  }
+
+  .arch-arrow span {
+    transform: translateY(-0.9rem);
+    background: none;
+  }
+}
+
+.arch-feedback {
+  margin: 1rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px dashed var(--muted);
+  border-radius: 8px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.arch figcaption {
+  margin-top: 0.9rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 4rem;
+}
+
+.pager a {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: border-color 0.15s;
+}
+
+.pager a:hover {
+  border-color: var(--muted);
+}
+
+.pager span {
+  display: block;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.pager-next {
+  grid-column: 2;
+  text-align: right;
+}

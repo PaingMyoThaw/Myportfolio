@@ -1,0 +1,22 @@
+---
+import { site } from "../data/site";
+import { sitePath } from "../utils/paths";
+
+// sitePath() is the home page ("/Myportfolio/"), so these links work from
+// project pages too: they go home first, then jump to the section.
+const home = sitePath();
+const links = [
+  { label: "Projects", href: `${home}#projects` },
+  { label: "Skills", href: `${home}#skills` },
+  { label: "Contact", href: `${home}#contact` },
+];
+---
+
+<header class="site-header container">
+  <a class="brand" href={home}>{site.name}</a>
+  <nav aria-label="Main navigation">
+    <ul>
+      {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+    </ul>
+  </nav>
+</header>

@@ -1,8 +1,23 @@
+// A block diagram drawn left to right (top to bottom on phones).
+export interface Architecture {
+  stages: {
+    title: string;
+    subtitle?: string;
+    via?: string; // label on the arrow leading into this stage
+    groups: { label?: string; items: string[] }[];
+  }[];
+  feedback?: string; // a loop drawn back underneath the stages
+  caption: string;
+}
+
 export interface ProjectSection {
   id: string;
   title: string;
   paragraphs: string[];
   bullets?: string[];
+  items?: { title: string; text: string }[]; // titled points, e.g. features
+  tags?: string[];
+  architecture?: Architecture;
 }
 
 export interface Project {
@@ -11,12 +26,314 @@ export interface Project {
   description: string;
   technologies: string[];
   facts: { label: string; value: string }[];
+  // A GitHub URL. null shows a "coming soon" placeholder until there is one.
+  repo?: string | null;
   demo?: { src: string; poster: string; caption: string };
   images?: { src: string; alt: string; caption: string; width: number; height: number }[];
+  // Photos and videos still to be provided, shown as labelled empty frames.
+  // Replace each with a real entry in `images` or `demo` once you have it.
+  mediaPlaceholders?: { kind: "photo" | "video"; caption: string }[];
   sections: ProjectSection[];
 }
 
 export const projects: Project[] = [
+  {
+    slug: "autonomous-mobile-robot-navigation",
+    title: "Autonomous Mobile Robot Navigation",
+    description:
+      "Co-developed a ROS-based autonomous navigation project using 2D LiDAR and an RGB-D camera. My work covered mapping, visual recognition, and navigation, combining SLAM, AMCL localization, path planning, and image-triggered robot actions.",
+    technologies: ["ROS", "C++", "RViz", "SLAM", "AMCL", "LiDAR", "RGB-D"],
+    facts: [
+      { label: "Type", value: "Academic team project" },
+      { label: "Team", value: "3 contributors" },
+      { label: "Platform", value: "Haigui mobile robot" },
+      { label: "My role", value: "Mapping, visual recognition & navigation" },
+    ],
+    images: [
+      {
+        src: "images/projects/autonomous-navigation/robot.jpg",
+        alt: "A mobile robot in a laboratory with visual markers and obstacles.",
+        caption: "The robot in the laboratory test environment.",
+        width: 768,
+        height: 480,
+      },
+      {
+        src: "images/projects/autonomous-navigation/occupancy-map.png",
+        alt: "An RViz occupancy map showing obstacles and colored costmap inflation layers.",
+        caption: "The occupancy map and obstacle inflation layers visualized in RViz.",
+        width: 582,
+        height: 497,
+      },
+      {
+        src: "images/projects/autonomous-navigation/trajectory.png",
+        alt: "A robot trajectory between points C, B, and A around two UR5 workstations and a teacher's table.",
+        caption: "The navigation trajectory documented in the project report.",
+        width: 1271,
+        height: 613,
+      },
+    ],
+    sections: [
+      {
+        id: "overview",
+        title: "Project overview",
+        paragraphs: [
+          "This project explores autonomous mobile robot navigation in a laboratory environment using the Haigui robot, a 2D LiDAR, and an RGB-D camera. ROS connects the sensors, mapping, localization, navigation, and visual recognition components.",
+          "The route starts at point C, passes through point B, and finishes at point A. The environment includes two UR5 workstations and a teacher's table, giving the robot obstacles to account for while navigating between the designated points.",
+        ],
+      },
+      {
+        id: "features",
+        title: "Navigation features",
+        paragraphs: ["The system combines spatial navigation with visual cues:"],
+        bullets: [
+          "LiDAR-based SLAM to build a map of the environment.",
+          "AMCL localization to estimate the robot's pose within a saved map.",
+          "Occupancy-grid path planning with costmaps and obstacle inflation layers.",
+          "Local navigation that uses LiDAR observations to respond to obstacles.",
+          "Camera-based visual recognition that identifies start, middle, and end markers and triggers corresponding actions.",
+        ],
+      },
+      {
+        id: "contribution",
+        title: "My contribution",
+        paragraphs: [
+          "My work covered mapping, visual recognition, and navigation. I worked on representing the environment as a map, recognizing the visual cues used along the route, and connecting those cues with the robot's navigation behavior.",
+          "These areas brought together map creation and reuse, localization, path planning, and image-triggered actions. The task required the robot to interpret both its position in the environment and the visual markers associated with each stage of the route.",
+        ],
+      },
+      {
+        id: "architecture",
+        title: "Technical architecture",
+        paragraphs: [
+          "The ROS launch configuration brings up robot and sensor drivers, mapping and move_base navigation, RViz visualization, and the visual recognition and robot-action nodes. The occupancy map represents free, occupied, and unknown areas, while costmap layers give the planner clearance around obstacles.",
+          "The C++ action node receives recognized object identifiers through /objects and publishes geometry_msgs::Twist velocity commands to /cmd_vel. Recognizing the start marker produces arrival feedback, the middle marker triggers a turn, and the end marker stops the robot and reports that the endpoint has been reached.",
+        ],
+      },
+      {
+        id: "results",
+        title: "Demonstration and observations",
+        paragraphs: [
+          "The report documents the laboratory setup, the RViz occupancy map, and a trajectory connecting the designated route points. The map and trajectory illustrate how the robot's route relates to the surrounding obstacles and workstations.",
+          "Navigation uses LiDAR for mapping and obstacle observations, AMCL for localization in the map, and the RGB-D camera for recognizing visual goals. Combining these inputs lets the project associate a navigation stage with a specific robot action.",
+        ],
+      },
+      {
+        id: "learning",
+        title: "Learning and integration",
+        paragraphs: [
+          "The project developed my understanding of how SLAM, localization, path planning, and visual recognition fit together in a robot navigation system. Saving and reloading maps also made it possible to reuse the mapped environment for later navigation.",
+          "A central integration task was connecting taught visual images to the appropriate behavior at the start, middle, and end of the route. This linked perception outputs with motion commands and made the navigation task depend on both spatial and visual information.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "autonomous-robotic-car",
+    title: "Autonomous Robotic Car – Embedded Motion Control",
+    description:
+      "Developed an RTOS-based robotic car using Raspberry Pi Pico W and embedded C, integrating PID motor control, encoder feedback, multi-sensor communication and concurrent task management for real-time robotic motion.",
+    technologies: [
+      "C",
+      "μT-Kernel 3.0",
+      "Raspberry Pi Pico W",
+      "PID control",
+      "PWM",
+      "GPIO",
+      "I2C",
+      "Interrupts",
+      "Git",
+    ],
+    facts: [
+      { label: "Module", value: "INF2004 Embedded Systems" },
+      { label: "Platform", value: "Raspberry Pi Pico W (RP2040)" },
+      { label: "Language", value: "C" },
+      { label: "Operating system", value: "μT-Kernel 3.0 RTOS" },
+      { label: "Category", value: "Embedded systems, robotics, real-time systems" },
+    ],
+    repo: "https://github.com/MctMarcus3/INF2004-RoboCar-T16",
+    mediaPlaceholders: [
+      { kind: "photo", caption: "The assembled robotic car." },
+      { kind: "photo", caption: "Close-up of the Pico W, motor driver shield and sensors." },
+      { kind: "video", caption: "The car driving under closed-loop PID control." },
+    ],
+    sections: [
+      {
+        id: "overview",
+        title: "Project overview",
+        paragraphs: [
+          "Developed an autonomous robotic car using Raspberry Pi Pico W, integrating embedded firmware, real-time task scheduling, sensor interfaces and motor control.",
+          "The project focused on implementing reliable robotic motion through encoder-based feedback, PID control and real-time sensor processing. Using μT-Kernel 3.0, the system was designed to manage multiple concurrent tasks while maintaining responsive robot behaviour.",
+        ],
+      },
+      {
+        id: "objectives",
+        title: "Project objectives",
+        paragraphs: [],
+        bullets: [
+          "Develop an embedded motion control system using C.",
+          "Implement closed-loop motor speed control using PID.",
+          "Estimate wheel speed and distance using encoder feedback.",
+          "Integrate hardware sensors for environmental awareness.",
+          "Manage concurrent operations using an RTOS.",
+          "Improve system reliability through synchronization and interrupt handling.",
+        ],
+      },
+      {
+        id: "architecture",
+        title: "System architecture",
+        paragraphs: [
+          "The Raspberry Pi Pico W serves as the central processing unit and runs μT-Kernel 3.0 to coordinate multiple embedded tasks. The sensor acquisition tasks collect information from the IMU, ultrasonic sensor and wheel encoders.",
+          "Encoder feedback is processed by the PID controller to calculate motor speed corrections. These corrections are translated into PWM signals and transmitted to the motor driver.",
+          "Mutexes, interrupts, timers and RTOS scheduling are used to coordinate hardware access and time-sensitive operations.",
+        ],
+        architecture: {
+          stages: [
+            {
+              title: "Sensors",
+              groups: [
+                {
+                  items: [
+                    "Wheel encoders",
+                    "IMU (accelerometer & magnetometer)",
+                    "Ultrasonic sensor",
+                    "Line-tracking sensors",
+                  ],
+                },
+              ],
+            },
+            {
+              title: "Raspberry Pi Pico W",
+              subtitle: "RP2040 · μT-Kernel 3.0",
+              via: "Sensor data",
+              groups: [
+                {
+                  label: "Tasks",
+                  items: ["Sensor acquisition", "PID control", "Motor control", "System logging"],
+                },
+                {
+                  label: "Coordination",
+                  items: ["Mutexes", "GPIO interrupts", "Timers & cyclic handlers"],
+                },
+              ],
+            },
+            {
+              title: "Drive",
+              via: "PWM",
+              groups: [{ items: ["Motor driver shield", "Left DC motor", "Right DC motor"] }],
+            },
+          ],
+          feedback: "Encoder pulses → PID speed correction",
+          caption:
+            "Sensor data flows into the Pico W, whose RTOS tasks turn it into PWM motor commands. Wheel encoder feedback closes the speed control loop.",
+        },
+      },
+      {
+        id: "features",
+        title: "Key technical features",
+        paragraphs: [],
+        items: [
+          {
+            title: "Real-time task management",
+            text: "Utilized μT-Kernel 3.0 to manage concurrent tasks for motor control, sensor acquisition, PID calculations and system logging.",
+          },
+          {
+            title: "Closed-loop PID control",
+            text: "Implemented feedback-based motor speed regulation using wheel encoder measurements to reduce differences between desired and actual motor speeds.",
+          },
+          {
+            title: "Multi-sensor integration",
+            text: "Integrated IMU, ultrasonic sensors, wheel encoders and line sensors to support motion estimation and environmental awareness.",
+          },
+          {
+            title: "Interrupt-driven data acquisition",
+            text: "Utilized GPIO interrupts to capture encoder pulses efficiently without continuously polling hardware.",
+          },
+          {
+            title: "Resource synchronization",
+            text: "Applied mutex-based synchronization to manage shared hardware resources and prevent conflicts between concurrent RTOS tasks.",
+          },
+          {
+            title: "Differential drive motion control",
+            text: "Independently controlled left and right motors using PWM signals to support forward movement, turning and motion correction.",
+          },
+        ],
+      },
+      {
+        id: "hardware",
+        title: "Hardware components",
+        paragraphs: [],
+        bullets: [
+          "Raspberry Pi Pico W (RP2040)",
+          "Two DC motors with wheel encoders",
+          "Motor driver shield",
+          "Ultrasonic sensor",
+          "IMU (accelerometer and magnetometer)",
+          "Line-tracking sensors",
+          "Robotic car chassis",
+        ],
+      },
+      {
+        id: "challenges",
+        title: "Technical challenges and solutions",
+        paragraphs: [],
+        items: [
+          {
+            title: "Inconsistent motor speeds",
+            text: "Implemented encoder-based feedback and PID control to regulate individual motor speeds.",
+          },
+          {
+            title: "Noisy encoder signals",
+            text: "Applied interrupt-based pulse detection and debouncing techniques.",
+          },
+          {
+            title: "Concurrent hardware access",
+            text: "Used mutex synchronization to protect shared hardware resources.",
+          },
+          {
+            title: "Sensor communication issues",
+            text: "Debugged I2C communication and corrected hardware interface configurations.",
+          },
+          {
+            title: "Time-sensitive operations",
+            text: "Utilized RTOS task scheduling, timers and cyclic handlers to coordinate time-sensitive operations.",
+          },
+          {
+            title: "Shared data consistency",
+            text: "Applied interrupt synchronization and protected shared variables to improve data consistency.",
+          },
+        ],
+      },
+      {
+        id: "skills",
+        title: "Skills demonstrated",
+        paragraphs: [],
+        tags: [
+          "Embedded C programming",
+          "Firmware development",
+          "Real-time operating systems",
+          "Multitasking and task synchronization",
+          "Hardware-software integration",
+          "PID feedback control",
+          "Interrupt handling",
+          "PWM motor control",
+          "Sensor interfacing",
+          "I2C communication",
+          "Embedded system debugging",
+          "Robotics system integration",
+          "Git version control",
+        ],
+      },
+      {
+        id: "learning",
+        title: "Learning outcomes",
+        paragraphs: [
+          "This project strengthened my understanding of how embedded software interacts with physical hardware under real-time constraints.",
+          "I gained practical experience designing concurrent embedded systems, implementing feedback control mechanisms, debugging hardware communication and managing shared resources.",
+          "The project also provided a strong foundation for developing more complex autonomous robotic systems.",
+        ],
+      },
+    ],
+  },
   {
     slug: "usb-mouse-tracking-driver",
     title: "USB Mouse Movement Tracking Driver",
@@ -33,6 +350,7 @@ export const projects: Project[] = [
       { label: "Team", value: "5 contributors" },
       { label: "Platform", value: "Raspberry Pi 4 / Raspberry Pi OS" },
       { label: "My role", value: "Makefile, build system & module loading" },
+      { label: "Result", value: "15 of 15 automated tests passing" },
     ],
     sections: [
       {
@@ -164,6 +482,7 @@ export const projects: Project[] = [
       { label: "Course", value: "CSC1103 Programming Methodology" },
       { label: "Year", value: "2025" },
       { label: "My role", value: "Perfect Minimax AI" },
+      { label: "Result", value: "Unbeaten in 10 hard-mode games (1 win, 9 draws)" },
     ],
     sections: [
       {
@@ -216,96 +535,6 @@ export const projects: Project[] = [
         paragraphs: [
           "The project connected recursive algorithms with an interactive application. Implementing Minimax required careful handling of terminal states, turn alternation, and board restoration during search.",
           "Comparing difficulty levels also highlighted a design trade-off: a strategically strong opponent is useful for a challenge, while a deliberately imperfect opponent can make the game more approachable for beginners. Search depth provides one way to adjust both difficulty and computation.",
-        ],
-      },
-    ],
-  },
-  {
-    slug: "autonomous-mobile-robot-navigation",
-    title: "Autonomous Mobile Robot Navigation",
-    description:
-      "Co-developed a ROS-based autonomous navigation project using 2D LiDAR and an RGB-D camera. My work covered mapping, visual recognition, and navigation, combining SLAM, AMCL localization, path planning, and image-triggered robot actions.",
-    technologies: ["ROS", "C++", "RViz", "SLAM", "AMCL", "LiDAR", "RGB-D"],
-    facts: [
-      { label: "Type", value: "Academic team project" },
-      { label: "Team", value: "3 contributors" },
-      { label: "Platform", value: "Haigui mobile robot" },
-      { label: "My role", value: "Mapping, visual recognition & navigation" },
-    ],
-    images: [
-      {
-        src: "images/projects/autonomous-navigation/robot.jpg",
-        alt: "A mobile robot in a laboratory with visual markers and obstacles.",
-        caption: "The robot in the laboratory test environment.",
-        width: 768,
-        height: 480,
-      },
-      {
-        src: "images/projects/autonomous-navigation/occupancy-map.png",
-        alt: "An RViz occupancy map showing obstacles and colored costmap inflation layers.",
-        caption: "The occupancy map and obstacle inflation layers visualized in RViz.",
-        width: 582,
-        height: 497,
-      },
-      {
-        src: "images/projects/autonomous-navigation/trajectory.png",
-        alt: "A robot trajectory between points C, B, and A around two UR5 workstations and a teacher's table.",
-        caption: "The navigation trajectory documented in the project report.",
-        width: 1271,
-        height: 613,
-      },
-    ],
-    sections: [
-      {
-        id: "overview",
-        title: "Project overview",
-        paragraphs: [
-          "This project explores autonomous mobile robot navigation in a laboratory environment using the Haigui robot, a 2D LiDAR, and an RGB-D camera. ROS connects the sensors, mapping, localization, navigation, and visual recognition components.",
-          "The route starts at point C, passes through point B, and finishes at point A. The environment includes two UR5 workstations and a teacher's table, giving the robot obstacles to account for while navigating between the designated points.",
-        ],
-      },
-      {
-        id: "features",
-        title: "Navigation features",
-        paragraphs: ["The system combines spatial navigation with visual cues:"],
-        bullets: [
-          "LiDAR-based SLAM to build a map of the environment.",
-          "AMCL localization to estimate the robot's pose within a saved map.",
-          "Occupancy-grid path planning with costmaps and obstacle inflation layers.",
-          "Local navigation that uses LiDAR observations to respond to obstacles.",
-          "Camera-based visual recognition that identifies start, middle, and end markers and triggers corresponding actions.",
-        ],
-      },
-      {
-        id: "contribution",
-        title: "My contribution",
-        paragraphs: [
-          "My work covered mapping, visual recognition, and navigation. I worked on representing the environment as a map, recognizing the visual cues used along the route, and connecting those cues with the robot's navigation behavior.",
-          "These areas brought together map creation and reuse, localization, path planning, and image-triggered actions. The task required the robot to interpret both its position in the environment and the visual markers associated with each stage of the route.",
-        ],
-      },
-      {
-        id: "architecture",
-        title: "Technical architecture",
-        paragraphs: [
-          "The ROS launch configuration brings up robot and sensor drivers, mapping and move_base navigation, RViz visualization, and the visual recognition and robot-action nodes. The occupancy map represents free, occupied, and unknown areas, while costmap layers give the planner clearance around obstacles.",
-          "The C++ action node receives recognized object identifiers through /objects and publishes geometry_msgs::Twist velocity commands to /cmd_vel. Recognizing the start marker produces arrival feedback, the middle marker triggers a turn, and the end marker stops the robot and reports that the endpoint has been reached.",
-        ],
-      },
-      {
-        id: "results",
-        title: "Demonstration and observations",
-        paragraphs: [
-          "The report documents the laboratory setup, the RViz occupancy map, and a trajectory connecting the designated route points. The map and trajectory illustrate how the robot's route relates to the surrounding obstacles and workstations.",
-          "Navigation uses LiDAR for mapping and obstacle observations, AMCL for localization in the map, and the RGB-D camera for recognizing visual goals. Combining these inputs lets the project associate a navigation stage with a specific robot action.",
-        ],
-      },
-      {
-        id: "learning",
-        title: "Learning and integration",
-        paragraphs: [
-          "The project developed my understanding of how SLAM, localization, path planning, and visual recognition fit together in a robot navigation system. Saving and reloading maps also made it possible to reuse the mapped environment for later navigation.",
-          "A central integration task was connecting taught visual images to the appropriate behavior at the start, middle, and end of the route. This linked perception outputs with motion commands and made the navigation task depend on both spatial and visual information.",
         ],
       },
     ],
